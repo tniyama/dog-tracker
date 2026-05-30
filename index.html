@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="犬の記録">
+<meta name="theme-color" content="#f6f0e6">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Crect width='180' height='180' rx='40' fill='%23c1623c'/%3E%3Ctext x='50%25' y='54%25' font-size='110' text-anchor='middle' dominant-baseline='central'%3E🐶%3C/text%3E%3C/svg%3E">
+<title>犬の記録</title>
+<style>
+:root{
+  --bg:#f6f0e6; --card:#fffdf8; --ink:#3a3027; --sub:#8a7d6c; --line:#e7ddcc;
+  --clay:#c1623c; --clayDeep:#a04e2e; --sage:#7d8a6a; --sky:#5e8aa0; --gold:#d8a13a;
+  --shadow:0 1px 2px rgba(58,48,39,.06),0 8px 24px rgba(58,48,39,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;}
+#app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;position:relative;}
+header{padding:calc(env(safe-area-inset-top) + 18px) 18px 12px;}
+.brand{font-size:12px;letter-spacing:2px;color:var(--clay);font-weight:800;}
+h1{font-size:26px;margin:2px 0 0;cursor:pointer;}
+h1 small{font-size:13px;color:var(--sub);font-weight:400;margin-left:8px;}
+main{flex:1;overflow-y:auto;padding:0 18px 120px;}
+.muted{color:var(--sub);}
+.subtitle{font-size:15px;color:var(--sub);margin:6px 0 14px;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);}
+button{font-family:inherit;cursor:pointer;}
+.big{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--ink);box-shadow:var(--shadow);transition:transform .08s;}
+.big:active{transform:scale(.96);}
+.big .emoji{font-size:34px;}
+.big .lab{font-weight:700;font-size:16px;}
+.big .cnt{font-size:12px;color:var(--sub);}
+.big.meal{border-top:3px solid var(--clay);}
+.big.poop{border-top:3px solid var(--sage);}
+.big.pee{border-top:3px solid var(--sky);}
+.big.walk{border-top:3px solid var(--gold);}
+.big.active{background:var(--gold);color:#fff;border-color:var(--gold);box-shadow:0 6px 18px rgba(216,161,58,.4);}
+.big.active .cnt{color:#fff;opacity:.95;}
+.predict{margin-top:16px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--clay);
+  border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);}
+.predict .e{font-size:22px;}
+.predict .t1{font-size:11px;color:var(--sub);letter-spacing:1px;}
+.predict .t2{font-weight:700;font-size:14px;margin-top:2px;}
+.linkbtn{background:none;border:none;color:var(--clay);font-weight:700;font-size:14px;margin-top:18px;padding:4px;}
+.solid{background:var(--clay);color:#fff;border:none;border-radius:12px;padding:12px;width:100%;font-weight:700;font-size:15px;}
+.solid:disabled{opacity:.45;}
+.ghost{background:#fff;color:var(--clayDeep);border:1px solid var(--line);border-radius:12px;padding:11px;width:100%;font-weight:700;font-size:14px;margin-top:8px;}
+.chip{background:#fff;color:var(--sub);border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:13px;font-weight:600;}
+.chip.on{color:#fff;}
+label.lbl{font-size:12px;color:var(--sub);font-weight:600;display:block;}
+input,textarea,select{font-family:inherit;width:100%;border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:15px;color:var(--ink);background:#fff;}
+input.inline{width:auto;display:inline-block;}
+.dayhd{font-size:14px;color:var(--clayDeep);font-weight:700;margin:18px 0 8px;}
+.row{padding:9px 8px;border-bottom:1px solid var(--line);}
+.row:last-child{border-bottom:none;}
+.rowtop{display:flex;align-items:center;gap:10px;}
+.rowtop .e{font-size:20px;}
+.rowtop .nm{flex:1;font-weight:600;font-size:15px;}
+.rowtop .dur{color:var(--gold);font-weight:700;margin-left:6px;}
+.rowtop .time{color:var(--sub);font-size:14px;}
+.rowtop .del{background:none;border:none;color:var(--sub);font-size:20px;opacity:.5;padding:0 4px;line-height:1;}
+.statgrid{display:flex;gap:10px;}
+.stat{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center;}
+.stat .v{font-weight:700;font-size:18px;}
+.stat .v.big{font-size:30px;}
+.stat .l{font-size:11px;color:var(--sub);margin-top:3px;}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;margin-top:6px;}
+.bars .b{flex:1;background:var(--sage);border-radius:3px 3px 0 0;min-height:2px;}
+.bars .b.peak{background:var(--clay);}
+.baraxis{display:flex;gap:2px;margin-top:4px;}
+.baraxis span{flex:1;text-align:center;font-size:8px;color:var(--sub);}
+.note{background:#fbf6ec;border-color:#eadfc7;}
+.note .h{font-weight:700;color:var(--clayDeep);font-size:13px;margin-bottom:6px;}
+.note p{font-size:12px;color:var(--sub);line-height:1.7;margin:0;}
+.csvbox{margin-top:14px;height:260px;font-family:ui-monospace,Menlo,monospace;font-size:12px;
+  line-height:1.7;white-space:pre;overflow:auto;resize:none;box-shadow:var(--shadow);border-radius:14px;}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;
+  background:rgba(255,253,248,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);
+  display:flex;padding:8px 0 calc(env(safe-area-inset-bottom) + 12px);}
+nav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sub);opacity:.6;}
+nav button.on{color:var(--clay);opacity:1;}
+nav button .e{font-size:19px;}
+nav button .l{font-size:11px;font-weight:700;}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:30px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:50;
+  opacity:0;transition:opacity .2s;pointer-events:none;}
+.toast.show{opacity:1;}
+.empty{text-align:center;padding:60px 20px;color:var(--sub);}
+.empty .e{font-size:40px;margin-bottom:10px;}
+.mt12{margin-top:12px;}.mt14{margin-top:14px;}.mt8{margin-top:8px;}
+.flexwrap{display:flex;gap:8px;flex-wrap:wrap;}
+.center{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">🐶 DOG RHYTHM</div>
+    <h1 id="title"></h1>
+  </header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var EV="dogtrack:events", NM="dogtrack:dogname";
+var KINDS={
+  meal:{label:"ごはん",emoji:"🍚"}, poop:{label:"うんち",emoji:"💩"},
+  pee:{label:"おしっこ",emoji:"💧"}, walk:{label:"さんぽ",emoji:"🐾"}
+};
+var MAX_LAG=6*60, GRACE=15;
+
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+var events=load(EV,[]);
+var dogName=load(NM,"");
+var tab="log", editingId=null, exportMonth=ym(new Date());
+var walkTimer=null;
+
+function save(){
+  try{ localStorage.setItem(EV,JSON.stringify(events)); localStorage.setItem(NM,JSON.stringify(dogName)); }
+  catch(e){ alert("保存できませんでした。ブラウザのプライベートモードや空き容量をご確認ください。"); }
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function pad(n){return String(n).padStart(2,"0");}
+function ym(d){return d.getFullYear()+"-"+pad(d.getMonth()+1);}
+function fmtTime(t){var d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes());}
+function fmtDay(t){var d=new Date(t);var w=["日","月","火","水","木","金","土"][d.getDay()];
+  return (d.getMonth()+1)+"月"+d.getDate()+"日 ("+w+")";}
+function dayKey(t){var d=new Date(t);return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
+function toInput(t){var d=new Date(t-new Date().getTimezoneOffset()*60000);return d.toISOString().slice(0,16);}
+function median(a){if(!a.length)return null;var s=a.slice().sort(function(x,y){return x-y;});var m=Math.floor(s.length/2);
+  return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function minTxt(m){if(m==null)return"—";var h=Math.floor(m/60),mm=Math.round(m%60);return h>0?h+"時間"+mm+"分":mm+"分";}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ---- mutations ---- */
+function sortSave(){events.sort(function(a,b){return b.ts-a.ts;});save();render();}
+var app={
+  add:function(kind,ts){events.push({id:uid(),kind:kind,ts:ts||Date.now()});flash(KINDS[kind].emoji+" "+KINDS[kind].label+"を記録");sortSave();},
+  startWalk:function(){events.push({id:uid(),kind:"walk",ts:Date.now(),end:null});flash("🐾 さんぽ開始");sortSave();},
+  endWalk:function(id){events.forEach(function(e){if(e.id===id)e.end=Date.now();});flash("🐾 さんぽ終了");sortSave();},
+  addWalk:function(s,en){events.push({id:uid(),kind:"walk",ts:s,end:en});flash("🐾 さんぽを記録");sortSave();},
+  del:function(id){events=events.filter(function(e){return e.id!==id;});sortSave();},
+  editTime:function(id,v){if(!v)return;events.forEach(function(e){if(e.id===id)e.ts=new Date(v).getTime();});editingId=null;sortSave();},
+  editWalk:function(id,which,v){if(!v)return;events.forEach(function(e){if(e.id===id)e[which]=new Date(v).getTime();});sortSave();},
+  toggleEdit:function(id){editingId=editingId===id?null:id;render();},
+  setName:function(v){dogName=(v||"").trim()||"うちの子";save();render();},
+  go:function(t){tab=t;editingId=null;render();},
+  // export
+  setMonth:function(v){exportMonth=v;render();},
+  copyCSV:function(){var c=buildCSV().csv;copyText(c,"csvbox","CSVをコピーしました");},
+  copyBackup:function(){copyText(JSON.stringify(events),"backupbox","バックアップをコピーしました");},
+  restore:function(){
+    var t=document.getElementById("restorebox").value.trim();
+    if(!t){alert("復元するデータを貼り付けてください。");return;}
+    var arr;try{arr=JSON.parse(t);}catch(e){alert("形式が正しくありません。");return;}
+    if(!Array.isArray(arr)){alert("形式が正しくありません。");return;}
+    if(!confirm("現在の記録をこのデータで置き換えます。よろしいですか？"))return;
+    events=arr;sortSave();flash("復元しました");
+  }
+};
+window.app=app;
+
+/* ---- analysis ---- */
+function computeLag(){
+  var s=events.slice().sort(function(a,b){return a.ts-b.ts;});var lags=[],lastMeal=null;
+  s.forEach(function(e){
+    if(e.kind==="meal")lastMeal=e;
+    else if(e.kind==="poop"&&lastMeal){var d=(e.ts-lastMeal.ts)/60000;if(d>0&&d<=MAX_LAG)lags.push(d);}
+  });
+  return {med:median(lags),n:lags.length};
+}
+function computeWalkPoop(){
+  var walks=events.filter(function(e){return e.kind==="walk"&&typeof e.end==="number"&&e.end>e.ts;});
+  var poops=events.filter(function(e){return e.kind==="poop";});
+  var withP=0,lags=[],durs=[];
+  walks.forEach(function(w){
+    durs.push((w.end-w.ts)/60000);
+    var winEnd=w.end+GRACE*60000;
+    var hit=poops.filter(function(p){return p.ts>=w.ts&&p.ts<=winEnd;});
+    if(hit.length){withP++;hit.forEach(function(p){lags.push((p.ts-w.ts)/60000);});}
+  });
+  return {n:walks.length,withP:withP,rate:walks.length?withP/walks.length:null,start:median(lags),dur:median(durs)};
+}
+function buildCSV(){
+  var p=exportMonth.split("-"),y=+p[0],m=+p[1];
+  var rows=events.filter(function(e){var d=new Date(e.ts);return d.getFullYear()===y&&d.getMonth()===m-1;})
+    .sort(function(a,b){return a.ts-b.ts;})
+    .map(function(e){
+      var d=new Date(e.ts);
+      var date=d.getFullYear()+"/"+pad(d.getMonth()+1)+"/"+pad(d.getDate());
+      var dur=(e.kind==="walk"&&typeof e.end==="number")?Math.round((e.end-e.ts)/60000):"";
+      return date+","+fmtTime(e.ts)+","+KINDS[e.kind].label+","+dur;
+    });
+  return {csv:["日付,時刻,種類,所要時間(分)"].concat(rows).join("\n"),count:rows.length};
+}
+
+/* ---- helpers UI ---- */
+var toastT=null;
+function flash(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");},1600);}
+function copyText(text,boxId,okMsg){
+  function done(){flash(okMsg);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){fallback();});
+  }else fallback();
+  function fallback(){var el=document.getElementById(boxId);if(el){el.focus();el.select();try{document.execCommand("copy");done();}catch(e){flash("枠を長押しでコピーしてください");}}}
+}
+
+/* ---- render ---- */
+function render(){
+  document.getElementById("title").innerHTML=esc(dogName||"うちの子")+' <small>の記録 ✎</small>';
+  var m=document.getElementById("main");
+  if(tab==="log")m.innerHTML=renderLog();
+  else if(tab==="history")m.innerHTML=renderHistory();
+  else if(tab==="analyze")m.innerHTML=renderAnalyze();
+  else if(tab==="export")m.innerHTML=renderExport();
+  renderNav();
+  manageWalkTimer();
+}
+document.getElementById("title").addEventListener("click",function(){
+  var n=prompt("名前を入力してください",dogName||"");if(n!==null)app.setName(n);
+});
+
+function todayCount(k){var key=dayKey(Date.now());return events.filter(function(e){return e.kind===k&&dayKey(e.ts)===key;}).length;}
+
+function renderLog(){
+  var aw=events.find(function(e){return e.kind==="walk"&&e.end===null;});
+  var html='<p class="subtitle">今日の記録 — タップして残す</p><div class="grid">';
+  ["meal","poop","pee"].forEach(function(k){
+    html+='<button class="big '+k+'" onclick="app.add(\''+k+'\')">'+
+      '<span class="emoji">'+KINDS[k].emoji+'</span><span class="lab">'+KINDS[k].label+'</span>'+
+      '<span class="cnt">今日 '+todayCount(k)+' 回</span></button>';
+  });
+  if(aw){
+    var el=Math.floor((Date.now()-aw.ts)/60000);
+    html+='<button class="big walk active" onclick="app.endWalk(\''+aw.id+'\')">'+
+      '<span class="emoji">🐾</span><span class="lab" id="walkElapsed">さんぽ中 '+el+'分</span>'+
+      '<span class="cnt">タップで終了</span></button>';
+  }else{
+    html+='<button class="big walk" onclick="app.startWalk()">'+
+      '<span class="emoji">🐾</span><span class="lab">さんぽ開始</span>'+
+      '<span class="cnt">今日 '+todayCount("walk")+' 回</span></button>';
+  }
+  html+='</div>';
+  var lastMeal=events.find(function(e){return e.kind==="meal";});var lag=computeLag().med;
+  if(lastMeal&&lag!=null){
+    var pred=lastMeal.ts+lag*60000;var diff=Math.round((pred-Date.now())/60000);
+    var txt=diff>0?("次のうんちは "+fmtTime(pred)+" ごろ（あと約"+minTxt(diff)+"）"):(fmtTime(pred)+" の予測時刻は過ぎています");
+    html+='<div class="predict"><span class="e">💩</span><div><div class="t1">あなたの犬の記録から予測</div><div class="t2">'+txt+'</div></div></div>';
+  }
+  html+='<button class="linkbtn" onclick="document.getElementById(\'past\').style.display=(document.getElementById(\'past\').style.display===\'block\'?\'none\':\'block\')">＋ 過去の時刻で記録する</button>';
+  html+='<div id="past" style="display:none">'+renderPastForm()+'</div>';
+  return html;
+}
+function renderPastForm(){
+  var now=toInput(Date.now());
+  return '<div class="card mt12">'+
+    '<div class="flexwrap" style="margin-bottom:10px">'+
+    Object.keys(KINDS).map(function(k){return '<button class="chip" data-pk="'+k+'" onclick="pastKind(\''+k+'\')">'+KINDS[k].emoji+' '+KINDS[k].label+'</button>';}).join("")+
+    '</div>'+
+    '<label class="lbl" id="pastL1">時刻</label><input type="datetime-local" id="pastStart" value="'+now+'">'+
+    '<div id="pastEndWrap" style="display:none"><label class="lbl mt8">終了</label><input type="datetime-local" id="pastEnd" value="'+now+'"></div>'+
+    '<button class="solid mt12" onclick="pastSubmit()">この内容で記録</button></div>';
+}
+window._pastKind="poop";
+window.pastKind=function(k){window._pastKind=k;
+  document.querySelectorAll("[data-pk]").forEach(function(b){
+    var on=b.getAttribute("data-pk")===k;b.classList.toggle("on",on);
+    b.style.background=on?"var(--clay)":"#fff";b.style.color=on?"#fff":"var(--sub)";});
+  var w=document.getElementById("pastEndWrap");w.style.display=k==="walk"?"block":"none";
+  document.getElementById("pastL1").textContent=k==="walk"?"開始":"時刻";
+};
+window.pastSubmit=function(){
+  var k=window._pastKind,s=new Date(document.getElementById("pastStart").value).getTime();
+  if(k==="walk"){var en=new Date(document.getElementById("pastEnd").value).getTime();app.addWalk(s,en);}
+  else app.add(k,s);
+};
+
+function renderHistory(){
+  if(!events.length)return '<div class="empty"><div class="e">🐾</div>まだ記録がありません。「記録」からはじめましょう。</div>';
+  var groups={},order=[];
+  events.forEach(function(e){var k=dayKey(e.ts);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(e);});
+  var html="";
+  order.forEach(function(k){
+    var evs=groups[k];
+    html+='<div class="dayhd">'+fmtDay(evs[0].ts)+'</div><div class="card" style="padding:6px">';
+    evs.forEach(function(e){html+=renderRow(e);});
+    html+='</div>';
+  });
+  return html;
+}
+function renderRow(e){
+  var k=KINDS[e.kind],isWalk=e.kind==="walk",active=isWalk&&e.end===null;
+  var dur=(isWalk&&typeof e.end==="number")?Math.round((e.end-e.ts)/60000):null;
+  var timeTxt=isWalk?(fmtTime(e.ts)+(typeof e.end==="number"?"–"+fmtTime(e.end):"")):fmtTime(e.ts);
+  var html='<div class="row"><div class="rowtop">'+
+    '<span class="e">'+k.emoji+'</span>'+
+    '<span class="nm">'+k.label+(dur!=null?'<span class="dur">'+dur+'分</span>':'')+(active?'<span class="dur">さんぽ中</span>':'')+'</span>'+
+    '<span class="time" onclick="app.toggleEdit(\''+e.id+'\')">'+timeTxt+' ✎</span>'+
+    '<button class="del" onclick="if(confirm(\'削除しますか？\'))app.del(\''+e.id+'\')">×</button></div>';
+  if(editingId===e.id){
+    if(isWalk){
+      html+='<div class="mt8"><label class="lbl">開始</label><input type="datetime-local" value="'+toInput(e.ts)+'" onchange="app.editWalk(\''+e.id+'\',\'ts\',this.value)">'+
+        '<label class="lbl mt8">終了</label><input type="datetime-local" value="'+(typeof e.end==="number"?toInput(e.end):toInput(e.ts))+'" onchange="app.editWalk(\''+e.id+'\',\'end\',this.value)"></div>';
+    }else{
+      html+='<div class="mt8"><input type="datetime-local" value="'+toInput(e.ts)+'" onchange="app.editTime(\''+e.id+'\',this.value)"></div>';
+    }
+  }
+  return html+'</div>';
+}
+
+function renderAnalyze(){
+  var lag=computeLag(),wp=computeWalkPoop();
+  var byHour=[];for(var i=0;i<24;i++)byHour.push(0);
+  events.filter(function(e){return e.kind==="poop";}).forEach(function(e){byHour[new Date(e.ts).getHours()]++;});
+  var maxH=Math.max.apply(null,byHour),peak=byHour.indexOf(maxH);
+  var name=dogName||"この子";
+  var html='<p class="subtitle">分析</p>';
+  // meal -> poop
+  html+='<div class="card" style="text-align:center;padding:22px 16px">'+
+    '<div class="muted" style="font-size:12px;letter-spacing:1px">ごはん → うんち の平均間隔</div>'+
+    '<div style="font-size:40px;font-weight:700;color:var(--clay);margin:6px 0">'+(lag.med!=null?minTxt(lag.med):"—")+'</div>'+
+    '<div class="muted" style="font-size:12px">'+(lag.n>=1?lag.n+" 回分のデータ（中央値）":"データを貯めると表示されます")+'</div></div>';
+  // walk -> poop
+  html+='<div class="card mt14"><div style="font-weight:700">🐾 散歩とうんちの関係</div>';
+  if(wp.n===0){html+='<div style="color:var(--gold);font-size:12px;margin-top:8px">※ 散歩を開始〜終了で記録すると分析できます</div>';}
+  else{
+    html+='<div class="muted" style="font-size:13px;margin:4px 0 14px">散歩中〜終了'+GRACE+'分以内にうんちが出た割合</div>';
+    html+='<div class="statgrid"><div class="stat"><div class="v big" style="color:var(--gold)">'+Math.round(wp.rate*100)+'%</div><div class="l">散歩 '+wp.n+'回中 '+wp.withP+'回</div></div></div>';
+    html+='<div class="statgrid mt12"><div class="stat"><div class="v">'+minTxt(wp.start)+'</div><div class="l">開始〜うんち</div></div>'+
+      '<div class="stat"><div class="v">'+minTxt(wp.dur)+'</div><div class="l">平均の散歩時間</div></div></div>';
+  }
+  html+='</div>';
+  // reverse calc
+  html+='<div class="card mt14"><div style="font-weight:700">⏱ 逆算：いつごはんをあげる？</div>'+
+    '<div class="muted" style="font-size:13px;margin:4px 0 12px">うんちをしてほしい時刻から、ごはんの時刻を逆算します</div>'+
+    '<div class="center"><span style="font-size:14px">うんち目標</span><input class="inline" type="time" id="rev" value="08:00" oninput="revCalc()"></div>'+
+    '<div id="revOut" class="mt14"></div></div>';
+  // hourly
+  html+='<div class="card mt14"><div style="font-weight:700">🕐 うんちが多い時間帯</div>'+
+    '<div class="muted" style="font-size:13px;margin:4px 0 6px">'+(maxH>0?"よく出るのは "+peak+"時台":"記録待ち")+'</div>';
+  html+='<div class="bars">'+byHour.map(function(c,h){var ph=maxH>0?Math.round(c/maxH*100):0;
+    return '<div class="b'+(h===peak&&maxH>0?" peak":"")+'" style="height:'+ph+'%"></div>';}).join("")+'</div>';
+  html+='<div class="baraxis">'+byHour.map(function(c,h){return '<span>'+(h%3===0?h:"")+'</span>';}).join("")+'</div></div>';
+  // note
+  html+='<div class="card note mt14"><div class="h">このアプリの考え方</div><p>'+
+    '食事や運動が腸の動きを促す傾向（胃結腸反射）は一般に知られた生理現象です。一方、<b>'+esc(name)+'に合った具体的な時間や割合は一般論では決まらない</b>ため、数値はすべて'+esc(name)+'自身の記録から計算しています。「散歩終了'+GRACE+'分以内を散歩に関連とみなす」のは集計上の仮定です。</p></div>';
+  setTimeout(revCalc,0);
+  return html;
+}
+window.revCalc=function(){
+  var out=document.getElementById("revOut");if(!out)return;var lag=computeLag().med;
+  if(lag==null){out.innerHTML='<div style="color:var(--gold);font-size:12px">※ ごはんとうんちの記録が貯まると逆算できます</div>';return;}
+  var v=document.getElementById("rev").value.split(":");var t=(+v[0])*60+(+v[1])-lag;t=((t%1440)+1440)%1440;
+  var feed=pad(Math.floor(t/60))+":"+pad(Math.round(t%60));
+  out.innerHTML='<div class="predict"><span class="e">🍚</span><div><div class="t1">おすすめのごはん時刻</div><div style="font-weight:700;font-size:22px">'+feed+' ごろ</div></div></div>';
+};
+
+function renderExport(){
+  var r=buildCSV();
+  var html='<p class="subtitle">出力・バックアップ</p>';
+  html+='<div class="card"><label class="lbl">出力する月</label>'+
+    '<input class="mt8" type="month" value="'+exportMonth+'" onchange="app.setMonth(this.value)">'+
+    '<div class="muted mt8" style="font-size:13px">'+(r.count>0?"この月の記録："+r.count+" 件":"この月の記録はありません")+'</div>'+
+    '<button class="solid mt12" onclick="app.copyCSV()"'+(r.count===0?" disabled":"")+'>CSVをコピー</button>'+
+    '<div class="muted mt8" style="font-size:11px;line-height:1.6">コピーが効かない時は、下の枠をタップ→全選択→コピーしてください。</div></div>';
+  html+='<textarea class="card csvbox" id="csvbox" readonly onclick="this.select()">'+esc(r.csv)+'</textarea>';
+  // backup / restore
+  html+='<div class="card mt14"><div style="font-weight:700">全データのバックアップ</div>'+
+    '<div class="muted" style="font-size:12px;margin:4px 0 10px">機種変更や万一に備え、JSONで丸ごと控えておけます。</div>'+
+    '<button class="solid" onclick="app.copyBackup()">バックアップをコピー</button>'+
+    '<textarea class="card csvbox" id="backupbox" readonly onclick="this.select()" style="height:120px;margin-top:10px">'+esc(JSON.stringify(events))+'</textarea>'+
+    '<div style="font-weight:700;margin-top:14px">復元</div>'+
+    '<div class="muted" style="font-size:12px;margin:4px 0 8px">バックアップしたJSONを貼り付けて置き換えます。</div>'+
+    '<textarea id="restorebox" style="height:90px" placeholder="ここにJSONを貼り付け"></textarea>'+
+    '<button class="ghost" onclick="app.restore()">このデータで復元</button></div>';
+  return html;
+}
+
+function renderNav(){
+  var items=[["log","記録","✏️"],["history","履歴","📖"],["analyze","分析","📊"],["export","出力","📤"]];
+  document.getElementById("nav").innerHTML=items.map(function(it){
+    return '<button class="'+(tab===it[0]?"on":"")+'" onclick="app.go(\''+it[0]+'\')"><span class="e">'+it[2]+'</span><span class="l">'+it[1]+'</span></button>';
+  }).join("");
+}
+function manageWalkTimer(){
+  clearInterval(walkTimer);walkTimer=null;
+  if(tab!=="log")return;
+  var aw=events.find(function(e){return e.kind==="walk"&&e.end===null;});
+  if(!aw)return;
+  walkTimer=setInterval(function(){
+    var el=document.getElementById("walkElapsed");
+    if(!el){clearInterval(walkTimer);return;}
+    el.textContent="さんぽ中 "+Math.floor((Date.now()-aw.ts)/60000)+"分";
+  },1000);
+}
+
+render();
+})();
+</script>
+</body>
+</html>
